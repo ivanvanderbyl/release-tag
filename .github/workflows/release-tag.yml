@@ -1,0 +1,30 @@
+name: Release tag
+
+# This repository releases itself with its own action.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      # Needed here only because the action is used from this repository's files.
+      - uses: actions/checkout@v7
+      - id: tag
+        uses: ./
+        with:
+          major: "1"
+      # People install the action as @v1, so the v1 tag follows the newest v1.x.y.
+      - name: Move the v1 tag
+        if: steps.tag.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/v1" -f "sha=$MERGE_SHA" -F force=true --silent ||
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/v1 -f "sha=$MERGE_SHA" --silent
