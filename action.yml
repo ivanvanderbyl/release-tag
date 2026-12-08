@@ -1,4 +1,4 @@
-name: Release tag
+name: Tag Merged Pull Requests
 description: Tag each merged pull request with the next patch version, and preview that tag while the pull request is open.
 branding:
   icon: tag

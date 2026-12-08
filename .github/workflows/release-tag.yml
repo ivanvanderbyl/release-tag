@@ -28,3 +28,13 @@ jobs:
         run: |
           gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/v1" -f "sha=$MERGE_SHA" -F force=true --silent ||
             gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/v1 -f "sha=$MERGE_SHA" --silent
+      - name: Link to Marketplace publishing
+        if: steps.tag.outputs.tag != ''
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          {
+            printf '\n### GitHub Marketplace\n\n'
+            printf '[Edit release %s](%s/%s/releases/edit/%s) and select **Publish this Action to the GitHub Marketplace**.\n' \
+              "$TAG" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$TAG"
+          } >> "$GITHUB_STEP_SUMMARY"

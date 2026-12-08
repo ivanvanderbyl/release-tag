@@ -12,7 +12,7 @@ Run this in the root of your repository, then commit the new file:
 mkdir -p .github/workflows && curl -fsSL https://raw.githubusercontent.com/ivanvanderbyl/release-tag/v1/examples/release-tag.yml -o .github/workflows/release-tag.yml
 ```
 
-It adds this workflow, [`examples/release-tag.yml`](examples/release-tag.yml). The first release needs a `v1` tag in this repository, which its first merged pull request creates.
+It adds this workflow, [`examples/release-tag.yml`](examples/release-tag.yml):
 
 ```yaml
 name: Release tag
@@ -74,6 +74,16 @@ To build or publish something for the new tag, use the output in a later step or
 - **Pull requests merged at the same moment.** Each gets its own tag. When another run creates a tag first, the action reads the tags again and takes the next one, so the workflow needs no `concurrency` setting.
 - **Running the job again.** A merge commit that already has a version tag keeps it, and a release that already exists is left alone. If the release step failed, running the job again creates the release for the same tag.
 - **Runner.** The action needs `bash` and the GitHub CLI, `gh`. GitHub-hosted runners have both.
+
+## Publish this action to GitHub Marketplace
+
+The release workflow creates the version tag and GitHub release. GitHub requires a repository owner to publish the action to Marketplace from the release form. The release API does not provide this option.
+
+1. Open the release editor from the **GitHub Marketplace** section of the release run summary.
+2. Select **Publish this Action to the GitHub Marketplace**. If the checkbox is disabled, accept the GitHub Marketplace Developer Agreement first.
+3. Choose **Continuous integration** as the primary category and save the release. GitHub requires two-factor authentication for this step.
+
+See [GitHub's Marketplace publishing requirements](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/publish-in-github-marketplace) if the form reports a metadata problem.
 
 ## Development
 
