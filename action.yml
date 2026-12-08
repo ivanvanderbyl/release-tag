@@ -1,0 +1,46 @@
+name: Release tag
+description: Tag each merged pull request with the next patch version, and preview that tag while the pull request is open.
+branding:
+  icon: tag
+  color: blue
+
+inputs:
+  token:
+    description: >-
+      Token that creates the tag and the release. It needs write access to
+      repository contents. A tag or release created with the default token does
+      not start other workflows.
+    default: ${{ github.token }}
+  major:
+    description: >-
+      Major version of the tags for pull requests merged into a branch that is
+      not named vN. A pull request merged into a branch named vN, such as v1,
+      always gets a vN tag.
+    default: "0"
+  release:
+    description: Publish a GitHub release for the tag, with the notes GitHub generates.
+    default: "true"
+
+outputs:
+  tag:
+    description: The tag of the merged pull request, such as v0.1.1. Empty unless the pull request is merged.
+    value: ${{ steps.tag.outputs.tag }}
+  version:
+    description: The tag without its leading v, such as 0.1.1. Empty unless the pull request is merged.
+    value: ${{ steps.tag.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - id: tag
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        INPUT_MAJOR: ${{ inputs.major }}
+        INPUT_RELEASE: ${{ inputs.release }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        PR_MERGED: ${{ github.event.pull_request.merged }}
+        PR_STATE: ${{ github.event.pull_request.state }}
+        BASE_REF: ${{ github.event.pull_request.base.ref }}
+        MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+      run: bash "${GITHUB_ACTION_PATH}/release-tag.sh"
